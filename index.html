@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>父親節快樂 AR</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,"Noto Sans TC",sans-serif}
+body{background:#111;color:#fff}
+#app{position:fixed;inset:0;background:linear-gradient(#182033,#0d1018)}
+#camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#arText{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(42px,13vw,100px);font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 4px 0 #9b4d00,0 8px 25px #000;opacity:0;transition:.5s;pointer-events:none;letter-spacing:.08em}
+#arText.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#hint{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);width:min(88%,420px);text-align:center;background:#0009;padding:14px 18px;border-radius:18px;line-height:1.6}
+#start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:999px;padding:18px 32px;font-size:20px;font-weight:800;color:#fff;background:#ff8a00;box-shadow:0 8px 30px #0008;cursor:pointer}
+#start:active{transform:translate(-50%,-50%) scale(.96)}
+#back{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:16px;display:none;border:0;border-radius:14px;padding:10px 14px;background:#0009;color:#fff}
+.heart{position:absolute;font-size:28px;opacity:0;animation:float 3s ease-in-out infinite;pointer-events:none}
+@keyframes float{0%{opacity:0;transform:translateY(20px) scale(.7)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-100px) scale(1.2)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <video id="camera" autoplay playsinline muted></video>
+  <div id="arText">父親節快樂</div>
+  <div id="hint">將手機對準桌面或地面<br>等待畫面穩定後，就可以看到祝福 ❤️</div>
+  <button id="start">📷 開始 AR</button>
+  <button id="back">重新開始</button>
+</div>
+
+<script>
+const video=document.getElementById('camera');
+const start=document.getElementById('start');
+const back=document.getElementById('back');
+const text=document.getElementById('arText');
+const hint=document.getElementById('hint');
+
+async function startAR(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"}},
+      audio:false
+    });
+    video.srcObject=stream;
+    video.style.display="block";
+    start.style.display="none";
+    back.style.display="block";
+    hint.innerHTML="請把手機對準平坦桌面<br>然後輕輕移動手機一下";
+    setTimeout(()=>{
+      text.classList.add("show");
+      hint.innerHTML="🎉 父親節快樂！ ❤️";
+      createHearts();
+    },1800);
+  }catch(e){
+    hint.innerHTML="無法開啟相機。<br>請確認已允許瀏覽器使用相機，並使用 HTTPS 網址開啟。";
+  }
+}
+
+function createHearts(){
+  for(let i=0;i<12;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.textContent=i%2?"❤️":"✨";
+    h.style.left=(10+Math.random()*80)+"%";
+    h.style.top=(45+Math.random()*35)+"%";
+    h.style.animationDelay=(Math.random()*2)+"s";
+    h.style.animationDuration=(2.5+Math.random()*2)+"s";
+    document.getElementById("app").appendChild(h);
+  }
+}
+function reset(){
+  if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+  video.srcObject=null; video.style.display="none";
+  text.classList.remove("show"); start.style.display="block"; back.style.display="none";
+  document.querySelectorAll(".heart").forEach(x=>x.remove());
+  hint.innerHTML="將手機對準桌面或地面<br>等待畫面穩定後，就可以看到祝福 ❤️";
+}
+start.addEventListener("click",startAR);
+back.addEventListener("click",reset);
+</script>
+</body>
+</html>
